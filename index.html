@@ -1,0 +1,1566 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet>
+  <link rel="stylesheet" href="_ds/chun-shin-design-system-8ea359ee-303f-47f2-afbe-35f7073e1d30/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/chun-shin-design-system-8ea359ee-303f-47f2-afbe-35f7073e1d30/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/chun-shin-design-system-8ea359ee-303f-47f2-afbe-35f7073e1d30/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/chun-shin-design-system-8ea359ee-303f-47f2-afbe-35f7073e1d30/tokens/effects.css">
+  <link rel="stylesheet" href="_ds/chun-shin-design-system-8ea359ee-303f-47f2-afbe-35f7073e1d30/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/chun-shin-design-system-8ea359ee-303f-47f2-afbe-35f7073e1d30/tokens/base.css">
+  <link rel="stylesheet" href="_ds/chun-shin-design-system-8ea359ee-303f-47f2-afbe-35f7073e1d30/components/components.css">
+  <link rel="stylesheet" href="_ds/chun-shin-design-system-8ea359ee-303f-47f2-afbe-35f7073e1d30/styles.css">
+  <script src="_ds/chun-shin-design-system-8ea359ee-303f-47f2-afbe-35f7073e1d30/_ds_bundle.js"></script>
+  <style>
+    .cs-drag-handle { cursor: grab; touch-action: none; }
+    .cs-drag-handle:active { cursor: grabbing; }
+    .cs-sortable-ghost { opacity: .35; border-style: dashed !important; box-shadow: none !important; }
+    .cs-sortable-chosen { box-shadow: var(--shadow-lg); }
+    @keyframes cs-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes cs-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    @keyframes cs-pulse-ring { 0% { box-shadow: 0 0 0 0 var(--cs-pulse-color, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+    @keyframes cs-check-pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes cs-toast-in { from { transform: translateX(24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes cs-toast-out { from { transform: translateX(0); opacity: 1; } to { transform: translateX(24px); opacity: 0; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: var(--color-primary); }
+    a:hover { color: var(--color-primary-hover); }
+    .cs-client-card { transition: transform .2s ease, box-shadow .2s ease; }
+    .cs-client-card:hover { transform: scale(1.04); box-shadow: var(--shadow-md); }
+    .cs-client-card:active { transform: scale(0.95); }
+    .cs-client-card.cs-pulsing { animation: cs-pulse-ring .6s ease-out; }
+    .cs-pill-btn { transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease; }
+    .cs-pill-btn:hover:not(:disabled) { transform: scale(1.05); box-shadow: var(--shadow-md); }
+    .cs-pill-btn:active:not(:disabled) { transform: scale(0.95); }
+    .cs-pill-btn:disabled { opacity: .5; pointer-events: none; }
+  </style>
+</helmet>
+
+<div style="min-height:100vh;background:var(--color-bg-page);font-family:var(--font-body);color:var(--color-text-primary);display:flex;flex-direction:column;">
+
+  <sc-if value="{{ showOverlay }}" hint-placeholder-val="{{ true }}">
+    <div style="position:fixed;inset:0;z-index:200;background:rgba(251,245,236,.72);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;">
+      <div style="width:42px;height:42px;border-radius:50%;border:4px solid var(--clr-sand-300);border-top-color:var(--color-primary);animation:cs-spin .8s linear infinite;"></div>
+      <div style="font-size:13px;font-weight:500;color:var(--color-text-secondary);">{{ overlayLabel }}</div>
+    </div>
+  </sc-if>
+
+  <header style="position:sticky;top:0;z-index:50;background:var(--color-bg-surface);border-bottom:1px solid var(--color-border);padding:14px 28px;display:flex;align-items:center;gap:20px;box-shadow:var(--shadow-sm);flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:40px;height:40px;border-radius:var(--radius-md);background:var(--color-primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;">
+        <img src="assets/logo-broccoli.png" style="width:26px;height:26px;object-fit:contain;">
+      </div>
+      <div>
+        <div style="font-family:var(--font-display);font-size:18px;font-weight:700;letter-spacing:-.2px;line-height:1.2;">忠欣打勾單系統</div>
+        <div style="font-size:11px;color:var(--color-text-secondary);">{{ today }} · 每 {{ pollSeconds }} 秒自動同步 · </div>
+      </div>
+    </div>
+    <sc-if value="{{ savingLayout }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--color-primary);font-weight:600;background:var(--color-bg-surface-alt);padding:5px 12px;border-radius:var(--radius-pill);">
+        <span style="display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--clr-sand-300);border-top-color:var(--color-primary);animation:cs-spin .6s linear infinite;"></span>
+        儲存版面中…
+      </div>
+    </sc-if>
+    <div class="cs-tabs" style="margin-left:auto;">
+      <button type="button" class="{{ dailyTabClass }}" onclick="{{ goDaily }}">每日打勾單</button>
+      <button type="button" class="{{ dashboardTabClass }}" onclick="{{ goDashboard }}">統計儀表板</button>
+      <button type="button" class="{{ excelTabClass }}" onclick="{{ goExcel }}">列印打勾單</button>
+    </div>
+  </header>
+
+  <sc-if value="{{ isDaily }}" hint-placeholder-val="{{ true }}">
+    <main style="flex:1;width:100%;max-width:1440px;margin:0 auto;padding:20px 28px 48px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;">
+
+      <div class="cs-card" style="padding:14px 16px;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+        <div style="flex:1;min-width:180px;">
+          <div class="cs-input-wrap">
+            <label class="cs-label">搜尋客戶</label>
+            <input class="cs-input" type="text" placeholder="輸入客戶名稱…" value="{{ search }}" oninput="{{ onSearch }}">
+          </div>
+        </div>
+        <div style="min-width:160px;">
+          <div class="cs-input-wrap">
+            <label class="cs-label">負責人</label>
+            <div class="cs-select-wrap">
+              <select class="cs-select" value="{{ filterCoordinator }}" onchange="{{ onFilterCoordinator }}">
+                <option value="">全部負責人</option>
+                <sc-for list="{{ coordinators }}" as="p" hint-placeholder-count="3">
+                  <option value="{{ p }}">{{ p }}</option>
+                </sc-for>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div style="min-width:160px;">
+          <div class="cs-input-wrap">
+            <label class="cs-label">連鎖群組</label>
+            <div class="cs-select-wrap">
+              <select class="cs-select" value="{{ filterChain }}" onchange="{{ onFilterChain }}">
+                <option value="">全部連鎖群組</option>
+                <sc-for list="{{ chains }}" as="g" hint-placeholder-count="3">
+                  <option value="{{ g }}">{{ g }}</option>
+                </sc-for>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div style="min-width:220px;">
+          <div class="cs-input-wrap">
+            <label class="cs-label">狀態篩選</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <sc-for list="{{ statusFilters }}" as="f" hint-placeholder-count="4">
+                <button type="button" class="cs-pill-btn" onclick="{{ f.onClick }}" style="{{ f.style }}">{{ f.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--color-text-secondary);white-space:nowrap;padding:10px 4px;">
+          顯示 {{ filteredCount }} / {{ totalCount }} 位客戶
+        </div>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <input class="cs-input" type="date" value="{{ targetDateValue }}" onchange="{{ onTargetDateChange }}" style="padding:8px 10px;font-size:12px;width:140px;">
+          <button type="button" class="cs-pill-btn" onclick="{{ onUpdateTargetDate }}" disabled="{{ targetDateSubmitting }}" style="padding:8px 16px;border-radius:var(--radius-pill);font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--color-primary);background:transparent;color:var(--color-primary);white-space:nowrap;">{{ updateTargetDateLabel }}</button>
+          <button type="button" class="cs-pill-btn" onclick="{{ onResetChecklist }}" disabled="{{ resetSubmitting }}" style="padding:8px 16px;border-radius:var(--radius-pill);font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--clr-sand-400);background:transparent;color:var(--color-text-secondary);white-space:nowrap;" onmouseover="this.style.borderColor='var(--clr-rust-600)';this.style.color='var(--clr-rust-600)';" onmouseout="this.style.borderColor='var(--clr-sand-400)';this.style.color='var(--color-text-secondary)';">{{ resetChecklistLabel }}</button>
+          <button type="button" class="cs-pill-btn" onclick="{{ onToggleHistoryForm }}" style="padding:8px 16px;border-radius:var(--radius-pill);font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--color-primary);background:{{ historyFormBg }};color:{{ historyFormColor }};white-space:nowrap;">📝 補登歷史紀錄</button>
+        </div>
+      </div>
+
+      <sc-if value="{{ showHistoryForm }}" hint-placeholder-val="{{ false }}">
+        <div class="cs-card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:11px;color:var(--color-text-secondary);">補登指定日期的「已叫貨」與「未叫貨」總數（用於沒有逐店紀錄的歷史資料），會覆蓋該日趨勢圖與統計表的數字。</div>
+          <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;">
+            <div style="min-width:150px;">
+              <div class="cs-input-wrap">
+                <label class="cs-label">日期</label>
+                <input class="cs-input" type="date" value="{{ historyForm.date }}" onchange="{{ onHistoryField_date }}">
+              </div>
+            </div>
+            <div style="min-width:120px;">
+              <div class="cs-input-wrap">
+                <label class="cs-label">今日已叫貨</label>
+                <input class="cs-input" type="number" min="0" value="{{ historyForm.ordered }}" oninput="{{ onHistoryField_ordered }}">
+              </div>
+            </div>
+            <div style="min-width:120px;">
+              <div class="cs-input-wrap">
+                <label class="cs-label">今日未叫貨</label>
+                <input class="cs-input" type="number" min="0" value="{{ historyForm.unordered }}" oninput="{{ onHistoryField_unordered }}">
+              </div>
+            </div>
+            <div style="min-width:120px;">
+              <div class="cs-input-wrap">
+                <label class="cs-label">今日不叫貨</label>
+                <input class="cs-input" type="number" min="0" value="{{ historyForm.skipped }}" oninput="{{ onHistoryField_skipped }}">
+              </div>
+            </div>
+            <div>
+              <button type="button" class="cs-pill-btn" onclick="{{ onSubmitHistory }}" disabled="{{ historySubmitting }}" style="padding:9px 20px;border-radius:var(--radius-pill);font-size:13px;font-weight:700;cursor:pointer;border:none;background:var(--color-primary);color:var(--color-text-inverse);box-shadow:var(--shadow-sm);">{{ historySubmitLabel }}</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="font-size:11px;color:var(--color-text-secondary);">點擊卡片：未叫貨 → 已叫貨 → 今日不叫貨 → 未叫貨</div>
+        <sc-if value="{{ canDrag }}" hint-placeholder-val="{{ true }}">
+          <div style="font-size:11px;color:var(--color-text-secondary);display:flex;align-items:center;gap:4px;">· 拖曳 <img src="assets/grip-dots-vertical.png" style="width:9px;height:11px;opacity:.7;"> 圖示可自訂排序</div>
+        </sc-if>
+        <sc-if value="{{ dragDisabledHint }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:11px;color:var(--clr-gold-500);">· 清除搜尋/篩選後才能拖曳排序</div>
+        </sc-if>
+        <sc-if value="{{ savingLayout }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-primary);font-weight:600;">
+            <span style="display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--clr-sand-300);border-top-color:var(--color-primary);animation:cs-spin .6s linear infinite;"></span>
+            儲存版面中…
+          </div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ hasCustomers }}" hint-placeholder-val="{{ true }}">
+        <div ref="{{ gridRef }}" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;">
+          <sc-for list="{{ filteredCustomers }}" as="c" hint-placeholder-count="18">
+            <div class="{{ c.cardClass }}" data-cid="{{ c.id }}" onclick="{{ c.onClick }}" style="{{ c.cardStyle }}">
+              <sc-if value="{{ c.showSyncSpinner }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;top:8px;right:8px;width:14px;height:14px;border-radius:50%;border:2px solid var(--clr-sand-300);border-top-color:var(--color-primary);animation:cs-spin .6s linear infinite;"></div>
+              </sc-if>
+              <sc-if value="{{ c.showSyncCheck }}" hint-placeholder-val="{{ false }}">
+                <img src="assets/check-icon.png" style="position:absolute;top:6px;right:6px;width:16px;height:16px;border-radius:50%;animation:cs-check-pop .3s ease-out;">
+              </sc-if>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span style="font-size:13px;font-weight:700;color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ c.name }}</span>
+                <span class="{{ c.badgeClass }}" style="flex-shrink:0;padding:2px 8px;font-size:10px;">{{ c.badgeLabel }}</span>
+              </div>
+              <div style="font-size:10px;color:var(--color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:13px;">{{ c.subLabel }}</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:3px;">
+                <div style="display:flex;gap:3px;">
+                  <sc-for list="{{ c.dots }}" as="dot" hint-placeholder-count="6">
+                    <span style="{{ dot.style }}"></span>
+                  </sc-for>
+                </div>
+                <sc-if value="{{ c.dragEnabled }}" hint-placeholder-val="{{ true }}">
+                  <img src="assets/grip-dots-vertical.png" class="cs-drag-handle" onclick="{{ c.stopClick }}" style="width:12px;height:14px;flex-shrink:0;opacity:.6;">
+                </sc-if>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ hasNoCustomers }}" hint-placeholder-val="{{ false }}">
+        <div style="text-align:center;padding:64px 20px;color:var(--color-text-secondary);font-size:14px;">沒有符合條件的客戶</div>
+      </sc-if>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ false }}">
+    <main style="flex:1;width:100%;max-width:1440px;margin:0 auto;padding:20px 28px 48px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;">
+
+      <div>
+        <button type="button" class="cs-pill-btn" onclick="{{ onToggleHistoryForm }}" style="padding:8px 16px;border-radius:var(--radius-pill);font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--color-primary);background:{{ historyFormBg }};color:{{ historyFormColor }};white-space:nowrap;">📝 補登歷史紀錄</button>
+      </div>
+      <sc-if value="{{ showHistoryForm }}" hint-placeholder-val="{{ false }}">
+        <div class="cs-card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:11px;color:var(--color-text-secondary);">補登指定日期的「已叫貨」與「未叫貨」總數（用於沒有逐店紀錄的歷史資料），會覆蓋該日趨勢圖與統計表的數字。</div>
+          <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;">
+            <div style="min-width:150px;">
+              <div class="cs-input-wrap">
+                <label class="cs-label">日期</label>
+                <input class="cs-input" type="date" value="{{ historyForm.date }}" onchange="{{ onHistoryField_date }}">
+              </div>
+            </div>
+            <div style="min-width:120px;">
+              <div class="cs-input-wrap">
+                <label class="cs-label">今日已叫貨</label>
+                <input class="cs-input" type="number" min="0" value="{{ historyForm.ordered }}" oninput="{{ onHistoryField_ordered }}">
+              </div>
+            </div>
+            <div style="min-width:120px;">
+              <div class="cs-input-wrap">
+                <label class="cs-label">今日未叫貨</label>
+                <input class="cs-input" type="number" min="0" value="{{ historyForm.unordered }}" oninput="{{ onHistoryField_unordered }}">
+              </div>
+            </div>
+            <div style="min-width:120px;">
+              <div class="cs-input-wrap">
+                <label class="cs-label">今日不叫貨</label>
+                <input class="cs-input" type="number" min="0" value="{{ historyForm.skipped }}" oninput="{{ onHistoryField_skipped }}">
+              </div>
+            </div>
+            <div>
+              <button type="button" class="cs-pill-btn" onclick="{{ onSubmitHistory }}" disabled="{{ historySubmitting }}" style="padding:9px 20px;border-radius:var(--radius-pill);font-size:13px;font-weight:700;cursor:pointer;border:none;background:var(--color-primary);color:var(--color-text-inverse);box-shadow:var(--shadow-sm);">{{ historySubmitLabel }}</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+        <div class="cs-card">
+          <div style="font-size: 14px; color: var(--color-text-secondary); margin-bottom: 6px; font-weight: 700">客戶總數</div>
+          <div style="font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--color-text-primary);letter-spacing:-.5px;">{{ stats.total }}</div>
+        </div>
+        <div class="cs-card">
+          <div style="font-size: 14px; color: var(--color-text-secondary); margin-bottom: 6px; font-weight: 700">今日已叫貨</div>
+          <div style="font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--clr-olive-600);letter-spacing:-.5px;">{{ stats.ordered }}</div>
+        </div>
+        <div class="cs-card">
+          <div style="font-size: 14px; color: var(--color-text-secondary); margin-bottom: 6px; font-weight: 700">今日未叫貨</div>
+          <div style="font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--clr-rust-600);letter-spacing:-.5px;">{{ stats.unordered }}</div>
+        </div>
+        <div class="cs-card">
+          <div style="font-size: 14px; color: var(--color-text-secondary); margin-bottom: 6px; font-weight: 700">今日不叫貨</div>
+          <div style="font-family:var(--font-display);font-size:30px;font-weight:700;color:#8A5A17;letter-spacing:-.5px;">{{ stats.skipped }}</div>
+        </div>
+      </div>
+
+      <div class="cs-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+          <div style="font-size:12px;font-weight:600;color:var(--color-text-secondary);letter-spacing:.05em;text-transform:uppercase;">{{ trendTitle }}</div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;gap:6px;">
+              <sc-for list="{{ trendToggles }}" as="t" hint-placeholder-count="3">
+                <button type="button" class="cs-pill-btn" onclick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</button>
+              </sc-for>
+            </div>
+            <button type="button" class="cs-pill-btn" onclick="{{ onRefresh }}" disabled="{{ refreshing }}" style="{{ refreshBtnStyle }}">
+              <span style="{{ refreshIconStyle }}">⟳</span>
+              <span>{{ refreshLabel }}</span>
+            </button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--color-border);">
+          <div class="cs-input-wrap" style="min-width:150px;">
+            <label class="cs-label">選擇月份</label>
+            <input class="cs-input" type="month" value="{{ selectedMonth }}" onchange="{{ onMonthChange }}">
+          </div>
+          <div class="cs-input-wrap" style="min-width:130px;">
+            <label class="cs-label">自訂起始日</label>
+            <input class="cs-input" type="date" value="{{ customStart }}" onchange="{{ onCustomStart }}">
+          </div>
+          <div class="cs-input-wrap" style="min-width:130px;">
+            <label class="cs-label">自訂結束日</label>
+            <input class="cs-input" type="date" value="{{ customEnd }}" onchange="{{ onCustomEnd }}">
+          </div>
+          <button type="button" class="cs-pill-btn" onclick="{{ onResetRange }}" style="padding:6px 14px;border-radius:var(--radius-pill);font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--color-border);background:transparent;color:var(--color-text-secondary);align-self:flex-end;margin-bottom:1px;">近 3 個月</button>
+        </div>
+        <sc-if value="{{ chartSkeleton }}" hint-placeholder-val="{{ false }}">
+          <div style="height:280px;border-radius:var(--radius-md);background:linear-gradient(90deg,var(--color-bg-surface-alt) 25%,var(--clr-sand-200) 50%,var(--color-bg-surface-alt) 75%);background-size:200% 100%;animation:cs-shimmer 1.3s ease-in-out infinite;"></div>
+        </sc-if>
+        <sc-if value="{{ chartVisible }}" hint-placeholder-val="{{ true }}">
+          <div style="position:relative;height:280px;">
+            <canvas ref="{{ chartRef }}"></canvas>
+            <sc-if value="{{ chartLibFailed }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--color-text-secondary);font-size:13px;text-align:center;padding:20px;">圖表元件載入失敗，請檢查網路連線後點擊「重新整理」再試一次。</div>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+
+      <div class="cs-card">
+        <div style="font-size:12px;font-weight:600;color:var(--color-text-secondary);letter-spacing:.05em;text-transform:uppercase;margin-bottom:14px;">連鎖店家統計</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;">
+          <sc-for list="{{ chainStats }}" as="g" hint-placeholder-count="3">
+            <div style="border:1px solid var(--color-border);border-radius:var(--radius-md);padding:12px 14px;">
+              <div style="font-size:13px;font-weight:600;color:var(--color-text-primary);">{{ g.name }}</div>
+              <div style="font-size:11px;color:var(--color-text-secondary);margin-top:4px;">已叫貨 <b style="color:var(--clr-olive-600);">{{ g.ordered }}</b> / 總共 <b>{{ g.total }}</b> 間</div>
+              <div style="width:100%;background:var(--color-bg-surface-alt);border-radius:var(--radius-pill);height:6px;margin-top:8px;overflow:hidden;">
+                <div style="background:var(--color-success);height:100%;border-radius:var(--radius-pill);width:{{ g.pct }}%;"></div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div class="cs-card">
+        <div style="font-size:12px;font-weight:600;color:var(--color-text-secondary);letter-spacing:.05em;text-transform:uppercase;margin-bottom:14px;">負責人已叫貨統計<br></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;">
+          <sc-for list="{{ coordinatorStats }}" as="p" hint-placeholder-count="3">
+            <div style="border:1px solid var(--color-border);border-radius:var(--radius-md);padding:12px 14px;">
+              <div style="font-size:13px;font-weight:600;color:var(--color-text-primary);">{{ p.name }}</div>
+              <div style="font-size:11px;color:var(--color-text-secondary);margin-top:4px;">已叫貨 <b style="color:var(--color-primary);">{{ p.ordered }}</b> / {{ p.total }} 間 · <b>{{ p.pct }}%</b></div>
+              <div style="width:100%;background:var(--color-bg-surface-alt);border-radius:var(--radius-pill);height:6px;margin-top:8px;overflow:hidden;">
+                <div style="background:var(--color-primary);height:100%;border-radius:var(--radius-pill);width:{{ p.pct }}%;"></div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div class="cs-card" style="overflow-x:auto;">
+        <div style="font-size:12px;font-weight:600;color:var(--color-text-secondary);letter-spacing:.05em;text-transform:uppercase;margin-bottom:14px;">近 14 天歷史統計</div>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:420px;">
+          <thead>
+            <tr style="border-bottom:1px solid var(--color-border);">
+              <th style="text-align:left;padding:8px 6px;font-size:11px;color:var(--color-text-secondary);font-weight:600;">日期</th>
+              <th style="text-align:right;padding:8px 6px;font-size:11px;color:var(--clr-olive-600);font-weight:600;">已叫貨</th>
+              <th style="text-align:right;padding:8px 6px;font-size:11px;color:var(--clr-rust-600);font-weight:600;">未叫貨</th>
+              <th style="text-align:right;padding:8px 6px;font-size:11px;color:#8A5A17;font-weight:600;">今日不叫貨</th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{ historyRows }}" as="row" hint-placeholder-count="14">
+              <tr style="border-bottom:1px solid var(--color-bg-surface-alt);">
+                <td style="padding:8px 6px;color:var(--color-text-primary);">{{ row.date }}</td>
+                <td style="padding:8px 6px;text-align:right;font-weight:600;color:var(--clr-olive-600);">{{ row.ordered }}</td>
+                <td style="padding:8px 6px;text-align:right;font-weight:600;color:var(--clr-rust-600);">{{ row.unordered }}</td>
+                <td style="padding:8px 6px;text-align:right;font-weight:600;color:#8A5A17;">{{ row.skipped }}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isExcel }}" hint-placeholder-val="{{ false }}">
+    <main style="flex:1;width:100%;max-width:1000px;margin:0 auto;padding:20px 28px 48px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;animation:cs-toast-in .3s ease-out;">
+
+      <div class="cs-card">
+        <div style="font-size:12px;font-weight:600;color:var(--color-text-secondary);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;">列印打勾單</div>
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:14px;">上傳打勾單 Excel（客戶名稱在第一欄，日期在標題列），系統會依「已叫貨」狀態自動標記 V，供列印使用。</div>
+
+        <div onclick="{{ onPickFile }}" ondragover="{{ onDragOver }}" ondragleave="{{ onDragLeave }}" ondrop="{{ onDrop }}" style="{{ dropzoneStyle }}">
+          <input type="file" ref="{{ fileInputRef }}" accept=".xlsx,.xls" onchange="{{ onFileChange }}" style="display:none;">
+          <img src="./file-upload-mroh76xz-ysva.png" style="width: 50px; height: 54px; flex-shrink: 0; opacity: .6" alt="file-upload">
+          <div style="font-size:13px;font-weight:600;color:var(--color-text-primary);margin-top:8px;">{{ dropzoneLabel }}</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:4px;">支援 .xlsx / .xls，拖曳或點擊選擇檔案</div>
+        </div>
+
+        <sc-if value="{{ excelLibFailed }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:10px;font-size:12px;color:var(--clr-rust-600);">Excel 處理元件載入失敗，請檢查網路連線後重新整理頁面再試一次。</div>
+        </sc-if>
+
+        <sc-if value="{{ hasExcelPreview }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--color-border);display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--color-text-secondary);">
+              <div>檔案：<b style="color:var(--color-text-primary);">{{ excelFileName }}</b></div>
+              <div>偵測到日期欄位：<b style="color:var(--color-text-primary);">{{ excelDateColCount }}</b> 欄</div>
+              <div>可對應客戶：<b style="color:var(--color-text-primary);">{{ excelMatchedCount }}</b> / {{ excelRowCount }} 列</div>
+            </div>
+            <div style="overflow:auto;max-height:280px;border:1px solid var(--color-border);border-radius:var(--radius-md);">
+              <table style="border-collapse:collapse;font-size:11px;white-space:nowrap;">
+                <tbody>
+                  <sc-for list="{{ excelPreviewRows }}" as="row" hint-placeholder-count="6">
+                    <tr>
+                      <sc-for list="{{ row.cells }}" as="cell" hint-placeholder-count="6">
+                        <td style="{{ cell.style }}">{{ cell.text }}</td>
+                      </sc-for>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <button type="button" class="cs-pill-btn" onclick="{{ onExport }}" disabled="{{ excelProcessing }}" style="{{ exportBtnStyle }}">
+                <span style="{{ exportIconStyle }}">{{ exportIcon }}</span>
+                <span>{{ exportLabel }}</span>
+              </button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;top:20px;right:20px;z-index:300;animation:{{ toastAnim }} .25s ease-out forwards;">
+      <div class="{{ toastClass }}">
+        <sc-if value="{{ toastIsSuccess }}" hint-placeholder-val="{{ true }}">
+          <img src="assets/check-icon.png" style="width:16px;height:16px;flex-shrink:0;">
+        </sc-if>
+        <sc-if value="{{ toastIsDanger }}" hint-placeholder-val="{{ false }}">
+          <span class="cs-toast-icon"></span>
+        </sc-if>
+        <span>{{ toastMsg }}</span>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: {},
+  &quot;apiUrl&quot;: { &quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;https://script.google.com/macros/s/AKfycbw_ua0q6EI5StE5jbyoh8eF-soN2h4n0gH6DRzee0aCmJD2KRpu7ANOJj0vSWqJYLKc/exec&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Backend&quot; },
+  &quot;pollSeconds&quot;: { &quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: 15, &quot;min&quot;: 5, &quot;max&quot;: 60, &quot;step&quot;: 5, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Backend&quot; }
+}">
+class Component extends DCLogic {
+  chartRef = React.createRef();
+  gridRef = React.createRef();
+  fileInputRef = React.createRef();
+  chart = null;
+  sortable = null;
+  pollTimer = null;
+  toastTimer = null;
+
+  state = {
+    page: 'daily',
+    loading: true,
+    saving: false,
+    refreshing: false,
+    customers: [],
+    todayStatus: {},
+    countLast6: {},
+    historyByDate: {},
+    historyDates: [],
+    today: '',
+    search: '',
+    filterCoordinator: '',
+    filterChain: '',
+    filterStatus: '',
+    showHistoryForm: false,
+    historyForm: { date: '', ordered: 0, unordered: 0, skipped: 0 },
+    historySubmitting: false,
+    targetDateValue: '',
+    targetDateSubmitting: false,
+    resetSubmitting: false,
+    toast: null,
+    syncOk: true,
+    usingDemo: false,
+    trendVisible: { '已叫貨': true, '未叫貨': true, '今日不叫貨': true },
+    chartLibFailed: false,
+    cardAnim: {},
+    toastLeaving: false,
+    savingLayout: false,
+    dailyStatusByCustomer: {},
+    excelLibFailed: false,
+    excelDragOver: false,
+    excelFileName: '',
+    excelAOA: null,
+    excelDateCols: [],
+    excelMatchedCount: 0,
+    excelProcessing: false,
+    excelExported: false,
+    selectedMonth: '',
+    customStart: '',
+    customEnd: '',
+    rangeStartStr: '',
+    rangeEndStr: '',
+    anomalies: [],
+    anomalyForm: { clientName: '', date: '', category: 'A 品質', reporter: '', description: '' },
+    anomalySearch: '',
+    anomalyStatusFilter: '',
+    handovers: [],
+    handoverForm: { targetDate: '', createdBy: '', assignedTo: '', content: '' },
+    anomalySubmitting: false,
+    handoverSubmitting: false
+  };
+
+  componentDidMount() {
+    this.setState({ targetDateValue: this.fmtDate(new Date()) });
+    this.loadData(false);
+    const today = this.fmtDate(new Date());
+    this.setState({ anomalyForm: Object.assign({}, this.state.anomalyForm, { date: today }), handoverForm: Object.assign({}, this.state.handoverForm, { targetDate: today }) });
+    this.loadAnomalies();
+    this.loadHandovers();
+    const secs = Number(this.props.pollSeconds ?? 15);
+    this.pollTimer = setInterval(() => this.loadData(true), Math.max(5, secs) * 1000);
+  }
+
+  // ── Page D: Anomaly Report ──────────────────────────────────────
+  demoAnomalies() {
+    return [
+      { id: 'a1', date: this.fmtDate(new Date()), clientName: (this.state.customers[0] || {}).name || '壽司郎中山店', category: 'B 送貨延遲(送錯貨)', description: '晚到 40 分鐘，客戶反映影響營業', reporter: '林小美', status: 'In Progress', lastUpdated: '' },
+      { id: 'a2', date: this.fmtDate(new Date()), clientName: (this.state.customers[1] || {}).name || '杏子日式豬排', category: 'A 品質', description: '蔬菜有部分腐損', reporter: '陳建宏', status: 'Pending', lastUpdated: '' }
+    ];
+  }
+
+  async loadAnomalies() {
+    const url = this.apiUrl();
+    if (!url || this.state.usingDemo || url.indexOf('YOUR_DEPLOYMENT') !== -1) {
+      this.setState({ anomalies: this.demoAnomalies() });
+      return;
+    }
+    try {
+      const res = await fetch(url + '?action=listAnomalies');
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      this.setState({ anomalies: data.rows.map(r => ({ id: r.id, date: r.date, clientName: r.clientName, category: r.category, description: r.description, reporter: r.reporter, status: r.status })) });
+    } catch (err) {
+      this.setState({ anomalies: this.demoAnomalies() });
+    }
+  }
+
+  setAnomalyField(key, value) {
+    this.setState({ anomalyForm: Object.assign({}, this.state.anomalyForm, { [key]: value }) });
+  }
+
+  async submitAnomaly() {
+    if (this.state.anomalySubmitting) return;
+    const f = this.state.anomalyForm;
+    if (!f.clientName.trim() || !f.description.trim()) { this.showToast('請填寫客戶名稱與狀況說明', 'danger'); return; }
+    const url = this.apiUrl();
+    const localRow = { id: 'tmp' + Date.now(), date: f.date, clientName: f.clientName, category: f.category, description: f.description, reporter: f.reporter, status: 'Pending' };
+    if (!url || this.state.usingDemo || url.indexOf('YOUR_DEPLOYMENT') !== -1) {
+      this.setState({ anomalies: [localRow].concat(this.state.anomalies), anomalyForm: { clientName: '', date: f.date, category: f.category, reporter: f.reporter, description: '' } });
+      this.showToast('已新增異常紀錄', 'success');
+      return;
+    }
+    this.setState({ anomalySubmitting: true });
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'addAnomaly', data: f }) });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      this.showToast('已新增異常紀錄', 'success');
+      this.setState({ anomalyForm: { clientName: '', date: f.date, category: f.category, reporter: f.reporter, description: '' } });
+      await this.loadAnomalies();
+    } catch (err) {
+      this.showToast('新增失敗: ' + err.message, 'danger');
+    } finally {
+      this.setState({ anomalySubmitting: false });
+    }
+  }
+
+  nextAnomalyStatus(s) {
+    if (s === 'Pending') return 'In Progress';
+    if (s === 'In Progress') return 'Resolved';
+    return 'Pending';
+  }
+
+  async cycleAnomalyStatus(row) {
+    const next = this.nextAnomalyStatus(row.status);
+    this.setState({ anomalies: this.state.anomalies.map(a => a.id === row.id ? Object.assign({}, a, { status: next }) : a) });
+    const url = this.apiUrl();
+    if (!url || this.state.usingDemo || url.indexOf('YOUR_DEPLOYMENT') !== -1) { this.showToast('狀態已更新為「' + next + '」', 'success'); return; }
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'updateAnomalyStatus', id: row.id, status: next }) });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      this.showToast('狀態已更新為「' + next + '」', 'success');
+    } catch (err) {
+      this.showToast('更新失敗: ' + err.message, 'danger');
+    }
+  }
+
+  // ── Page E: Handover Notes ───────────────────────────────────────
+  demoHandovers() {
+    const today = this.fmtDate(new Date());
+    return [
+      { id: 'h1', createdDate: today, targetDate: today, content: '王將餃子明日改為下午送貨，已與店長確認', createdBy: '陳建宏', assignedTo: '林小美', status: 'Active' },
+      { id: 'h2', createdDate: today, targetDate: today, content: '八方雲集本週缺貨，暫停自動叫貨提醒', createdBy: '王雅婷', assignedTo: '', status: 'Completed' }
+    ];
+  }
+
+  async loadHandovers() {
+    const url = this.apiUrl();
+    if (!url || this.state.usingDemo || url.indexOf('YOUR_DEPLOYMENT') !== -1) {
+      this.setState({ handovers: this.demoHandovers() });
+      return;
+    }
+    try {
+      const res = await fetch(url + '?action=listHandovers');
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      this.setState({ handovers: data.rows });
+    } catch (err) {
+      this.setState({ handovers: this.demoHandovers() });
+    }
+  }
+
+  setHandoverField(key, value) {
+    this.setState({ handoverForm: Object.assign({}, this.state.handoverForm, { [key]: value }) });
+  }
+
+  async submitHandover() {
+    if (this.state.handoverSubmitting) return;
+    const f = this.state.handoverForm;
+    if (!f.content.trim()) { this.showToast('請填寫事項內容', 'danger'); return; }
+    const url = this.apiUrl();
+    const localRow = { id: 'tmp' + Date.now(), createdDate: this.fmtDate(new Date()), targetDate: f.targetDate, content: f.content, createdBy: f.createdBy, assignedTo: f.assignedTo, status: 'Active' };
+    if (!url || this.state.usingDemo || url.indexOf('YOUR_DEPLOYMENT') !== -1) {
+      this.setState({ handovers: [localRow].concat(this.state.handovers), handoverForm: { targetDate: f.targetDate, createdBy: f.createdBy, assignedTo: f.assignedTo, content: '' } });
+      this.showToast('已新增交接事項', 'success');
+      return;
+    }
+    this.setState({ handoverSubmitting: true });
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'addHandover', data: f }) });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      this.showToast('已新增交接事項', 'success');
+      this.setState({ handoverForm: { targetDate: f.targetDate, createdBy: f.createdBy, assignedTo: f.assignedTo, content: '' } });
+      await this.loadHandovers();
+    } catch (err) {
+      this.showToast('新增失敗: ' + err.message, 'danger');
+    } finally {
+      this.setState({ handoverSubmitting: false });
+    }
+  }
+
+  async toggleHandover(row) {
+    const next = row.status === 'Completed' ? 'Active' : 'Completed';
+    this.setState({ handovers: this.state.handovers.map(h => h.id === row.id ? Object.assign({}, h, { status: next }) : h) });
+    const url = this.apiUrl();
+    if (!url || this.state.usingDemo || url.indexOf('YOUR_DEPLOYMENT') !== -1) return;
+    try {
+      await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'updateHandoverStatus', id: row.id, status: next }) });
+    } catch (err) {
+      this.showToast('更新失敗: ' + err.message, 'danger');
+    }
+  }
+
+  componentWillUnmount() {
+    if (this.pollTimer) clearInterval(this.pollTimer);
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    if (this.chart) this.chart.destroy();
+    if (this.sortable) this.sortable.destroy();
+  }
+
+  componentDidUpdate() {
+    if (this.state.page === 'dashboard') this.ensureChartLib().then(() => this.renderChart());
+    if (this.state.page === 'daily') this.ensureSortable();
+    if (this.state.page === 'excel') this.ensureXlsxLib();
+  }
+
+  ensureXlsxLib() {
+    if (typeof XLSX !== 'undefined') return Promise.resolve();
+    if (this._xlsxPromise) return this._xlsxPromise;
+    this._xlsxPromise = new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+      const timer = setTimeout(() => { this.setState({ excelLibFailed: true }); resolve(); }, 8000);
+      s.onload = () => { clearTimeout(timer); resolve(); };
+      s.onerror = () => { clearTimeout(timer); this.setState({ excelLibFailed: true }); resolve(); };
+      document.head.appendChild(s);
+    });
+    return this._xlsxPromise;
+  }
+
+  // Resolves a header cell (Date object, "M/D", or "YYYY-MM-DD") to our date key.
+  resolveHeaderDate(cell) {
+    if (cell instanceof Date && !isNaN(cell)) return this.fmtDate(cell);
+    const str = String(cell || '').trim();
+    let m = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (m) return m[1] + '-' + this.pad2(m[2]) + '-' + this.pad2(m[3]);
+    m = str.match(/^(\d{1,2})\/(\d{1,2})$/);
+    if (m) return new Date().getFullYear() + '-' + this.pad2(m[1]) + '-' + this.pad2(m[2]);
+    m = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (m) return m[3] + '-' + this.pad2(m[1]) + '-' + this.pad2(m[2]);
+    return null;
+  }
+
+  findCustomerByName(name) {
+    const n = String(name || '').trim();
+    if (!n) return null;
+    return this.state.customers.find(c => c.name === n) ||
+      this.state.customers.find(c => c.name.includes(n) || n.includes(c.name)) || null;
+  }
+
+  async ensureFileInput() {
+    await this.ensureXlsxLib();
+  }
+
+  onPickFile() {
+    if (this.fileInputRef.current) this.fileInputRef.current.click();
+  }
+
+  onDragOver(e) { e.preventDefault(); this.setState({ excelDragOver: true }); }
+  onDragLeave(e) { e.preventDefault(); this.setState({ excelDragOver: false }); }
+  onDrop(e) {
+    e.preventDefault();
+    this.setState({ excelDragOver: false });
+    const file = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) this.handleFile(file);
+  }
+  onFileChange(e) {
+    const file = e.target.files && e.target.files[0];
+    if (file) this.handleFile(file);
+  }
+
+  async handleFile(file) {
+    await this.ensureXlsxLib();
+    if (typeof XLSX === 'undefined') { this.setState({ excelLibFailed: true }); return; }
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+    if (!aoa.length) { this.showToast('無法讀取此檔案的內容', 'danger'); return; }
+
+    const header = aoa[0];
+    const dateCols = [];
+    header.forEach((cell, j) => {
+      if (j === 0) return;
+      const key = this.resolveHeaderDate(cell);
+      if (key) dateCols.push({ col: j, date: key });
+    });
+
+    let matched = 0;
+    for (let i = 1; i < aoa.length; i++) {
+      const c = this.findCustomerByName(aoa[i][0]);
+      if (c) matched++;
+    }
+
+    this.setState({
+      excelFileName: file.name, excelAOA: aoa, excelDateCols: dateCols,
+      excelMatchedCount: matched, excelExported: false
+    });
+    this.showToast('已讀取 ' + file.name, 'success');
+  }
+
+  async exportExcel() {
+    if (!this.state.excelAOA || this.state.excelProcessing) return;
+    this.setState({ excelProcessing: true });
+    await this.ensureXlsxLib();
+    const aoa = this.state.excelAOA.map(row => row.slice());
+    let marked = 0;
+    for (let i = 1; i < aoa.length; i++) {
+      const c = this.findCustomerByName(aoa[i][0]);
+      if (!c) continue;
+      this.state.excelDateCols.forEach(dc => {
+        const status = (this.state.dailyStatusByCustomer[c.id] || {})[dc.date];
+        if (status === '已叫貨') { aoa[i][dc.col] = 'V'; marked++; }
+      });
+    }
+    const wsOut = XLSX.utils.aoa_to_sheet(aoa);
+    const wbOut = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wbOut, wsOut, '打勾單');
+    const outName = this.state.excelFileName.replace(/\.(xlsx|xls)$/i, '') + '_已標記.xlsx';
+    XLSX.writeFile(wbOut, outName);
+    this.vibrate(10);
+    this.setState({ excelProcessing: false, excelExported: true });
+    this.showToast('Excel 已處理成功！' + marked + ' 筆已叫貨已標記 V', 'success');
+  }
+
+  ensureChartLib() {
+    if (typeof Chart !== 'undefined') return Promise.resolve();
+    if (this._chartLibPromise) return this._chartLibPromise;
+    this._chartLibPromise = new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js';
+      const timer = setTimeout(() => { this.setState({ chartLibFailed: true }); resolve(); }, 8000);
+      s.onload = () => { clearTimeout(timer); resolve(); };
+      s.onerror = () => { clearTimeout(timer); this.setState({ chartLibFailed: true }); resolve(); };
+      document.head.appendChild(s);
+    });
+    return this._chartLibPromise;
+  }
+
+  ensureSortableLib() {
+    if (typeof Sortable !== 'undefined') return Promise.resolve();
+    if (this._sortablePromise) return this._sortablePromise;
+    this._sortablePromise = new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js';
+      const timer = setTimeout(resolve, 8000);
+      s.onload = () => { clearTimeout(timer); resolve(); };
+      s.onerror = () => { clearTimeout(timer); resolve(); };
+      document.head.appendChild(s);
+    });
+    return this._sortablePromise;
+  }
+
+  canDragNow() {
+    return !this.state.search.trim() && !this.state.filterCoordinator && !this.state.filterChain && !this.state.filterStatus;
+  }
+
+  async ensureSortable() {
+    await this.ensureSortableLib();
+    if (typeof Sortable === 'undefined' || !this.gridRef.current) return;
+    const allowed = this.canDragNow();
+    if (this.sortable) { this.sortable.option('disabled', !allowed); return; }
+    this.sortable = new Sortable(this.gridRef.current, {
+      handle: '.cs-drag-handle',
+      animation: 150,
+      disabled: !allowed,
+      ghostClass: 'cs-sortable-ghost',
+      chosenClass: 'cs-sortable-chosen',
+      onEnd: () => this.persistOrderFromDom()
+    });
+  }
+
+  persistOrderFromDom() {
+    if (!this.gridRef.current) return;
+    const ids = Array.from(this.gridRef.current.querySelectorAll('[data-cid]')).map(el => el.getAttribute('data-cid'));
+    const byId = {};
+    this.state.customers.forEach(c => { byId[c.id] = c; });
+    const reordered = ids.map(id => byId[id]).filter(Boolean);
+    this.setState({ customers: reordered });
+    this.saveSortOrder(reordered.map((c, i) => ({ customerId: c.id, sortOrder: i })));
+  }
+
+  async saveSortOrder(order) {
+    this.setState({ savingLayout: true });
+    const url = this.apiUrl();
+    if (!url || this.state.usingDemo) {
+      setTimeout(() => { this.setState({ savingLayout: false }); this.showToast('排序已儲存', 'success'); }, 350);
+      return;
+    }
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'updateSortOrder', order })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '排序儲存失敗');
+      this.showToast('排序已儲存', 'success');
+    } catch (err) {
+      this.showToast('排序儲存失敗: ' + err.message, 'danger');
+    } finally {
+      this.setState({ savingLayout: false });
+    }
+  }
+
+  pad2(n) { n = String(n); return n.length < 2 ? '0' + n : n; }
+  fmtDate(d) { return d.getFullYear() + '-' + this.pad2(d.getMonth() + 1) + '-' + this.pad2(d.getDate()); }
+
+  historyDates(n) {
+    const arr = [];
+    for (let i = n - 1; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      arr.push(this.fmtDate(d));
+    }
+    return arr;
+  }
+
+  dateRange(startStr, endStr) {
+    const arr = [];
+    const cur = new Date(startStr + 'T00:00:00');
+    const last = new Date(endStr + 'T00:00:00');
+    while (cur <= last) { arr.push(this.fmtDate(cur)); cur.setDate(cur.getDate() + 1); }
+    return arr;
+  }
+
+  // Demo dataset used until a real API URL is supplied via the tweak panel.
+  // startStr/endStr (optional) pick the chart's date range; defaults to the
+  // last 90 days, matching the backend's default when no range is chosen.
+  buildDemoData(startStr, endStr) {
+    const coordinators = ['林小美', '陳建宏', '王雅婷', '張志明'];
+    const chains = ['連鎖A', '連鎖B', '連鎖C', ''];
+    const names = ['壽司郎中山店','壽司郎板橋店','杏子日式豬排','銀穗火鍋','YAYOI彌生南京店','花月嵐拉麵','勝牛台北車站','王將餃子','橋村炸雞','蛋包林口店','蛋包南港店','燒丼統領','小巷咖啡','日榮食堂','清心福全','美心早午餐','八方雲集','鮮五丼','築間幸福鍋','原燒'];
+    const today = this.fmtDate(new Date());
+    const dates = (startStr && endStr) ? this.dateRange(startStr, endStr) : this.historyDates(90);
+    const recent6 = this.historyDates(6);
+    const allDates = Array.from(new Set(dates.concat(recent6)));
+    const customers = names.map((name, i) => ({
+      id: String(i + 1), name,
+      coordinator: coordinators[i % coordinators.length],
+      chainStore: chains[i % chains.length]
+    }));
+    const statuses = ['未叫貨', '已叫貨', '今日不叫貨'];
+    const todayStatus = {};
+    const countLast6 = {};
+    const historyByDate = {};
+    const dailyStatusByCustomer = {};
+    customers.forEach(c => { dailyStatusByCustomer[c.id] = {}; todayStatus[c.id] = statuses[0]; countLast6[c.id] = 0; });
+
+    allDates.forEach((d, di) => {
+      const counts = { '已叫貨': 0, '未叫貨': 0, '今日不叫貨': 0 };
+      // gentle upward drift in ordered rate over time, plus per-store noise
+      const trend = 0.55 + (di / allDates.length) * 0.3;
+      customers.forEach((c, i) => {
+        const st = d === today ? statuses[(i * 7) % 3] : (((i + di * 3) % 100) / 100 < trend ? '已叫貨' : (((i + di) % 5 === 0) ? '今日不叫貨' : '未叫貨'));
+        dailyStatusByCustomer[c.id][d] = st;
+        if (d === today) todayStatus[c.id] = st;
+      });
+      if (dates.includes(d)) {
+        customers.forEach(c => counts[dailyStatusByCustomer[c.id][d]]++);
+        historyByDate[d] = counts;
+      }
+    });
+    recent6.forEach(d => {
+      customers.forEach(c => { if (dailyStatusByCustomer[c.id][d] === '已叫貨') countLast6[c.id]++; });
+    });
+    return { customers, todayStatus, countLast6, historyByDate, historyDates: dates, today, dailyStatusByCustomer };
+  }
+
+  apiUrl() { return (this.props.apiUrl || '').trim(); }
+
+  async loadData(silent) {
+    if (!silent) this.setState({ loading: true });
+    const url = this.apiUrl();
+    const rangeStartStr = this.state.rangeStartStr;
+    const rangeEndStr = this.state.rangeEndStr;
+    if (!url || url.indexOf('YOUR_DEPLOYMENT') !== -1) {
+      const demo = this.buildDemoData(rangeStartStr, rangeEndStr);
+      this.setState(Object.assign({ loading: false, refreshing: false, usingDemo: true, syncOk: true }, demo));
+      return;
+    }
+    try {
+      let qs = 'action=getData';
+      if (rangeStartStr && rangeEndStr) qs += '&start=' + rangeStartStr + '&end=' + rangeEndStr;
+      const res = await fetch(url + '?' + qs);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '讀取失敗');
+      // Defensive fallbacks: an older/mismatched GAS deployment may omit newer
+      // fields (historyDates, dailyStatusByCustomer) — never let a missing
+      // field crash renderVals downstream.
+      this.setState({
+        loading: false, refreshing: false, usingDemo: false, syncOk: true,
+        customers: data.customers || [], todayStatus: data.todayStatus || {}, countLast6: data.countLast6 || {},
+        historyByDate: data.historyByDate || {}, historyDates: data.historyDates || [], today: data.today || this.fmtDate(new Date()),
+        dailyStatusByCustomer: data.dailyStatusByCustomer || {}
+      });
+    } catch (err) {
+      // Fall back to demo data so the UI never sits blank if the deployed
+      // GAS URL is unreachable (not yet published, CORS, offline, etc).
+      const demo = this.buildDemoData(rangeStartStr, rangeEndStr);
+      this.setState(Object.assign({ loading: false, refreshing: false, usingDemo: true, syncOk: false }, demo));
+      if (!silent) this.showToast('無法連線至 Google Sheets，顯示暫存資料: ' + (err && err.message ? err.message : err), 'danger');
+    }
+  }
+
+  // Manual "Sync/Refresh" button on the dashboard — shows the chart/card
+  // skeleton instead of the full-screen overlay, then re-fetches fresh data.
+  async refreshDashboard() {
+    if (this.state.refreshing) return;
+    this.setState({ refreshing: true });
+    await this.loadData(true);
+    this.vibrate(10);
+    this.showToast('趨勢圖已更新', 'success');
+  }
+
+  onMonthChange(e) {
+    const val = e.target.value; // "YYYY-MM"
+    if (!val) return;
+    const [y, m] = val.split('-').map(Number);
+    const start = y + '-' + this.pad2(m) + '-01';
+    const end = this.fmtDate(new Date(y, m, 0));
+    this.setState({ selectedMonth: val, customStart: '', customEnd: '', rangeStartStr: start, rangeEndStr: end }, () => this.applyRange());
+  }
+
+  onCustomStart(e) {
+    this.setState({ customStart: e.target.value, selectedMonth: '' }, () => this.maybeApplyCustomRange());
+  }
+  onCustomEnd(e) {
+    this.setState({ customEnd: e.target.value, selectedMonth: '' }, () => this.maybeApplyCustomRange());
+  }
+  maybeApplyCustomRange() {
+    const { customStart, customEnd } = this.state;
+    if (customStart && customEnd && customStart <= customEnd) {
+      this.setState({ rangeStartStr: customStart, rangeEndStr: customEnd }, () => this.applyRange());
+    }
+  }
+  onResetRange() {
+    this.setState({ selectedMonth: '', customStart: '', customEnd: '', rangeStartStr: '', rangeEndStr: '' }, () => this.applyRange());
+  }
+
+  async applyRange() {
+    this.setState({ refreshing: true });
+    await this.loadData(true);
+    this.showToast('已套用所選期間', 'success');
+  }
+
+  showToast(msg, tone) {
+    if (this.toastTimer) { clearTimeout(this.toastTimer); clearTimeout(this._toastLeaveTimer); }
+    this.setState({ toast: { msg, tone: tone || 'success' }, toastLeaving: false });
+    this._toastLeaveTimer = setTimeout(() => this.setState({ toastLeaving: true }), 2700);
+    this.toastTimer = setTimeout(() => this.setState({ toast: null, toastLeaving: false }), 3000);
+  }
+
+  vibrate(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+  }
+
+  setCardAnim(id, phase) {
+    this.setState(s => ({ cardAnim: Object.assign({}, s.cardAnim, { [id]: phase }) }));
+  }
+
+  clearCardAnim(id) {
+    this.setState(s => {
+      const next = Object.assign({}, s.cardAnim);
+      delete next[id];
+      return { cardAnim: next };
+    });
+  }
+
+  // ── Manual historical entry: backfill a date's aggregate ordered/unordered/skipped totals ──
+  setHistoryField(key, value) {
+    this.setState({ historyForm: Object.assign({}, this.state.historyForm, { [key]: value }) });
+  }
+
+  async submitHistoryEntry() {
+    if (this.state.historySubmitting) return;
+    const f = this.state.historyForm;
+    if (!f.date) { this.showToast('請選擇日期', 'danger'); return; }
+    const ordered = Number(f.ordered) || 0;
+    const unordered = Number(f.unordered) || 0;
+    const skipped = Number(f.skipped) || 0;
+
+    const applyLocal = () => {
+      this.setState({
+        historyByDate: Object.assign({}, this.state.historyByDate, {
+          [f.date]: { '已叫貨': ordered, '未叫貨': unordered, '今日不叫貨': skipped }
+        })
+      });
+    };
+
+    const url = this.apiUrl();
+    if (!url || this.state.usingDemo || url.indexOf('YOUR_DEPLOYMENT') !== -1) {
+      applyLocal();
+      this.showToast('已補登 ' + f.date + ' 的叫貨統計', 'success');
+      return;
+    }
+    this.setState({ historySubmitting: true });
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'setManualHistory', date: f.date, ordered, unordered, skipped })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '補登失敗');
+      applyLocal();
+      this.showToast('已補登 ' + f.date + ' 的叫貨統計', 'success');
+    } catch (err) {
+      this.showToast('補登失敗: ' + err.message, 'danger');
+    } finally {
+      this.setState({ historySubmitting: false });
+    }
+  }
+
+  // ── "Reset Checklist" — password-gated bulk reset to 未叫貨 ─────
+  async onResetChecklist() {
+    if (this.state.resetSubmitting) return;
+    const pw = window.prompt('請輸入密碼以確認重置打勾單：');
+    if (pw === null) return; // cancelled
+    if (pw !== '666666') { this.showToast('✕ 密碼錯誤，操作已取消', 'danger'); return; }
+
+    const url = this.apiUrl();
+    if (!url || this.state.usingDemo || url.indexOf('YOUR_DEPLOYMENT') !== -1) {
+      const reset = {};
+      this.state.customers.forEach(c => { reset[c.id] = '未叫貨'; });
+      this.setState({ todayStatus: reset });
+      this.showToast('✓ 已重置所有客戶為「未叫貨」', 'success');
+      return;
+    }
+    this.setState({ resetSubmitting: true });
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'resetChecklist', password: pw }) });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '重置失敗');
+      const reset = {};
+      this.state.customers.forEach(c => { reset[c.id] = '未叫貨'; });
+      this.setState({ todayStatus: reset });
+      this.showToast('✓ 已重置 ' + data.total + ' 位客戶為「未叫貨」', 'success');
+    } catch (err) {
+      this.showToast('重置失敗: ' + err.message, 'danger');
+    } finally {
+      this.setState({ resetSubmitting: false });
+    }
+  }
+
+  // ── "Update Target Date" — back-log all today's 已叫貨 clients to a date ──
+  async onUpdateTargetDate() {
+    if (this.state.targetDateSubmitting) return;
+    if (!this.state.targetDateValue) { this.showToast('請選擇目標日期', 'danger'); return; }
+    const pw = window.prompt('請輸入密碼以確認更新日期：');
+    if (pw === null) return;
+    if (pw !== '666666') { this.showToast('✕ 密碼錯誤，操作已取消', 'danger'); return; }
+
+    const targetDate = this.state.targetDateValue;
+    const url = this.apiUrl();
+    if (!url || this.state.usingDemo || url.indexOf('YOUR_DEPLOYMENT') !== -1) {
+      const dsbc = Object.assign({}, this.state.dailyStatusByCustomer);
+      let count = 0;
+      this.state.customers.forEach(c => {
+        if ((this.state.todayStatus[c.id] || '未叫貨') === '已叫貨') {
+          dsbc[c.id] = Object.assign({}, dsbc[c.id], { [targetDate]: '已叫貨' });
+          count++;
+        }
+      });
+      this.setState({ dailyStatusByCustomer: dsbc });
+      this.showToast('✓ 已將 ' + count + ' 位已叫貨客戶同步至 ' + targetDate, 'success');
+      return;
+    }
+    this.setState({ targetDateSubmitting: true });
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'updateTargetDate', targetDate, password: pw }) });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '更新失敗');
+      this.showToast('✓ 已將 ' + data.total + ' 位已叫貨客戶同步至 ' + targetDate, 'success');
+    } catch (err) {
+      this.showToast('更新失敗: ' + err.message, 'danger');
+    } finally {
+      this.setState({ targetDateSubmitting: false });
+    }
+  }
+
+  nextStatus(s) {
+    if (s === '未叫貨') return '已叫貨';
+    if (s === '已叫貨') return '今日不叫貨';
+    return '未叫貨';
+  }
+
+  async cycleStatus(c) {
+    const prev = this.state.todayStatus[c.id] || '未叫貨';
+    const next = this.nextStatus(prev);
+    this.setState({ todayStatus: Object.assign({}, this.state.todayStatus, { [c.id]: next }) });
+    this.setCardAnim(c.id, 'pulse');
+    this.vibrate(15);
+    setTimeout(() => { if (this.state.cardAnim[c.id] === 'pulse') this.setCardAnim(c.id, 'syncing'); }, 250);
+
+    const finishSuccess = (label) => {
+      this.setCardAnim(c.id, 'success');
+      this.showToast(c.name + ' 狀態更新為「' + label + '」', 'success');
+      this.vibrate(10);
+      setTimeout(() => this.clearCardAnim(c.id), 1500);
+    };
+
+    const url = this.apiUrl();
+    if (!url || this.state.usingDemo) {
+      setTimeout(() => finishSuccess(next), 350);
+      return;
+    }
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'updateStatus', customerId: c.id, date: this.state.today, status: next })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '更新失敗');
+      finishSuccess(next);
+    } catch (err) {
+      this.setState({ todayStatus: Object.assign({}, this.state.todayStatus, { [c.id]: prev }) });
+      this.clearCardAnim(c.id);
+      this.showToast('同步失敗，已還原: ' + err.message, 'danger');
+    }
+  }
+
+  statusMeta(status) {
+    if (status === '已叫貨') return { badgeClass: 'cs-badge cs-badge-success', label: '已叫貨', bg: 'var(--color-success-bg)', border: 'var(--clr-olive-400)' };
+    if (status === '今日不叫貨') return { badgeClass: 'cs-badge cs-badge-warning', label: '不叫', bg: 'var(--color-warning-bg)', border: 'var(--clr-gold-500)' };
+    return { badgeClass: 'cs-badge cs-badge-danger', label: '未叫貨', bg: 'var(--color-danger-bg)', border: 'var(--clr-rust-600)' };
+  }
+
+  seriesDefs() {
+    return [
+      { key: '已叫貨', label: '已叫貨', color: '#6F7040' },
+      { key: '未叫貨', label: '未叫貨', color: '#B3492E' },
+      { key: '今日不叫貨', label: '今日不叫貨', color: '#D4A24C' }
+    ];
+  }
+
+  makeGradient(ctx, hexColor) {
+    const g = ctx.createLinearGradient(0, 0, 0, 280);
+    g.addColorStop(0, hexColor + '55');
+    g.addColorStop(1, hexColor + '02');
+    return g;
+  }
+
+  // For ranges wider than 45 days, group daily counts into weekly buckets
+  // (summed) so the x-axis stays readable instead of crowding 90+ points.
+  aggregateWeekly(dates) {
+    const weeks = [];
+    for (let i = 0; i < dates.length; i += 7) weeks.push(dates.slice(i, i + 7));
+    const labels = weeks.map(w => w[0].slice(5) + '~' + w[w.length - 1].slice(5));
+    return { weeks, labels };
+  }
+
+  renderChart() {
+    if (!this.chartRef.current || typeof Chart === 'undefined') return;
+    const dates = this.state.historyDates;
+    if (!dates.length) return;
+    const useWeekly = dates.length > 45;
+    const buckets = useWeekly ? this.aggregateWeekly(dates).weeks : dates.map(d => [d]);
+    const labels = useWeekly ? this.aggregateWeekly(dates).labels : dates.map(d => d.slice(5));
+    const total = buckets.length;
+    const ctx = this.chartRef.current.getContext('2d');
+    const defs = this.seriesDefs();
+    const visible = this.state.trendVisible;
+
+    const sumFor = (bucket, key) => bucket.reduce((sum, d) => sum + ((this.state.historyByDate[d] || {})[key] || 0), 0);
+
+    const datasets = defs.map(def => ({
+      label: def.label,
+      data: buckets.map(b => sumFor(b, def.key)),
+      borderColor: def.color,
+      backgroundColor: this.makeGradient(ctx, def.color),
+      pointRadius: 0,
+      pointHoverRadius: 5,
+      pointHoverBackgroundColor: def.color,
+      pointHoverBorderColor: '#FBF5EC',
+      pointHoverBorderWidth: 2,
+      borderWidth: 2,
+      tension: 0.35,
+      fill: true,
+      hidden: !visible[def.key]
+    }));
+
+    if (this.chart) {
+      this.chart.data.labels = labels;
+      this.chart.data.datasets.forEach((ds, i) => {
+        ds.data = datasets[i].data;
+        ds.hidden = datasets[i].hidden;
+      });
+      this.chart.update('none');
+      return;
+    }
+
+    const weeklyStep = Math.max(1, Math.round(total / 12)); // ~12 x-axis labels across the range
+
+    this.chart = new Chart(ctx, {
+      type: 'line',
+      data: { labels, datasets },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#2E2A22', titleColor: '#FBF5EC', bodyColor: '#F6EBDA',
+            titleFont: { size: 12, weight: '600', family: "'Noto Sans TC', sans-serif" },
+            bodyFont: { size: 11, family: "'Noto Sans TC', sans-serif" },
+            padding: 10, cornerRadius: 8, displayColors: true, boxPadding: 4,
+            callbacks: {
+              title: items => items.length ? (useWeekly ? labels[items[0].dataIndex] : dates[items[0].dataIndex]) : '',
+              label: item => {
+                const bucket = buckets[item.dataIndex];
+                const totals = { '已叫貨': 0, '未叫貨': 0, '今日不叫貨': 0 };
+                bucket.forEach(d => { const c = this.state.historyByDate[d] || {}; Object.keys(totals).forEach(k => totals[k] += c[k] || 0); });
+                const bucketTotal = totals['已叫貨'] + totals['未叫貨'] + totals['今日不叫貨'];
+                const pct = bucketTotal ? Math.round((item.raw / bucketTotal) * 100) : 0;
+                return `${item.dataset.label}: ${item.raw} 間 (${pct}%)`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: {
+              font: { size: 11 },
+              autoSkip: false,
+              maxRotation: 0,
+              callback: (val, idx) => idx % weeklyStep === 0 ? labels[idx] : ''
+            }
+          },
+          y: { beginAtZero: true, ticks: { stepSize: Math.ceil((this.state.customers.length || 10) / 5) || 1, precision: 0 }, grid: { color: '#F6EBDA', lineWidth: 1 } }
+        }
+      }
+    });
+  }
+
+  rangeLabel() {
+    const s = this.state;
+    if (s.selectedMonth) return s.selectedMonth.replace('-', ' 年 ') + ' 月';
+    if (s.rangeStartStr && s.rangeEndStr) return s.rangeStartStr + ' ~ ' + s.rangeEndStr;
+    return '近 3 個月';
+  }
+
+  renderVals() {
+    const s = this.state;
+    const q = s.search.toLowerCase().trim();
+    const filtered = s.customers.filter(c => {
+      if (q && c.name.toLowerCase().indexOf(q) === -1) return false;
+      if (s.filterCoordinator && c.coordinator !== s.filterCoordinator) return false;
+      if (s.filterChain && c.chainStore !== s.filterChain) return false;
+      if (s.filterStatus && (s.todayStatus[c.id] || '未叫貨') !== s.filterStatus) return false;
+      return true;
+    });
+
+    const filteredCustomers = filtered.map(c => {
+      const status = s.todayStatus[c.id] || '未叫貨';
+      const meta = this.statusMeta(status);
+      const count = s.countLast6[c.id] || 0;
+      const dots = [1, 2, 3, 4, 5, 6].map(i => ({
+        style: `width:6px;height:6px;border-radius:50%;background:${i <= count ? 'var(--color-success)' : 'var(--color-bg-surface-alt)'};flex-shrink:0;`
+      }));
+      const anim = s.cardAnim[c.id];
+      return {
+        id: c.id, name: c.name,
+        subLabel: [c.chainStore, c.coordinator].filter(Boolean).join(' · '),
+        badgeClass: meta.badgeClass, badgeLabel: meta.label, dots,
+        showSyncSpinner: anim === 'syncing',
+        showSyncCheck: anim === 'success',
+        dragEnabled: this.canDragNow(),
+        stopClick: e => e.stopPropagation(),
+        onClick: () => this.cycleStatus(c),
+        cardClass: 'cs-client-card' + (anim === 'pulse' ? ' cs-pulsing' : ''),
+        cardStyle: `position:relative;padding:11px 12px 10px;border-radius:var(--radius-lg);cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:64px;border:1.5px solid ${meta.border};background:${meta.bg};user-select:none;--cs-pulse-color:${meta.border};`
+      };
+    });
+
+    let ordered = 0, unordered = 0, skipped = 0;
+    s.customers.forEach(c => {
+      const st = s.todayStatus[c.id] || '未叫貨';
+      if (st === '已叫貨') ordered++; else if (st === '今日不叫貨') skipped++; else unordered++;
+    });
+
+    const coordinators = Array.from(new Set(s.customers.map(c => c.coordinator).filter(Boolean))).sort();
+    const chains = Array.from(new Set(s.customers.map(c => c.chainStore).filter(Boolean))).sort();
+
+    const chainStats = chains.map(name => {
+      const members = s.customers.filter(c => c.chainStore === name);
+      const ord = members.filter(c => (s.todayStatus[c.id] || '未叫貨') === '已叫貨').length;
+      return { name, total: members.length, ordered: ord, pct: members.length ? Math.round(ord / members.length * 100) : 0 };
+    });
+
+    const coordinatorStats = coordinators.map(name => {
+      const members = s.customers.filter(c => c.coordinator === name);
+      const ord = members.filter(c => (s.todayStatus[c.id] || '未叫貨') === '已叫貨').length;
+      return { name, total: members.length, ordered: ord, pct: members.length ? Math.round(ord / members.length * 100) : 0 };
+    });
+
+    const historyRows = s.historyDates.slice(-14).map(d => {
+      const counts = s.historyByDate[d] || {};
+      return { date: d, ordered: counts['已叫貨'] || 0, unordered: counts['未叫貨'] || 0, skipped: counts['今日不叫貨'] || 0 };
+    });
+
+    const trendToggles = this.seriesDefs().map(def => {
+      const on = s.trendVisible[def.key];
+      return {
+        label: def.label,
+        onClick: () => this.setState({ trendVisible: Object.assign({}, s.trendVisible, { [def.key]: !on }) }),
+        style: `padding:5px 12px;border-radius:var(--radius-pill);font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid ${def.color};background:${on ? def.color : 'transparent'};color:${on ? '#FBF5EC' : def.color};transition:all var(--duration-fast) var(--ease-standard);`
+      };
+    });
+
+    const excelPreviewRows = (s.excelAOA || []).slice(0, 6).map((row, ri) => ({
+      cells: row.slice(0, 10).map((cell, ci) => {
+        const isDateCol = s.excelDateCols.some(dc => dc.col === ci);
+        const text = cell instanceof Date ? this.fmtDate(cell) : String(cell);
+        return {
+          text,
+          style: `padding:5px 8px;border-bottom:1px solid var(--color-bg-surface-alt);${ri === 0 ? 'font-weight:700;color:var(--color-text-primary);' : 'color:var(--color-text-secondary);'}${isDateCol && ri === 0 ? 'background:var(--color-success-bg);' : ''}`
+        };
+      })
+    }));
+
+    const anomalyStatusMeta = { Pending: { label: '待處理', color: '#B3492E' }, 'In Progress': { label: '處理中', color: '#D4A24C' }, Resolved: { label: '已解決', color: '#6F7040' } };
+    const aq = s.anomalySearch.toLowerCase().trim();
+    const anomalyRows = s.anomalies.filter(a => {
+      if (s.anomalyStatusFilter && a.status !== s.anomalyStatusFilter) return false;
+      if (aq && !(a.clientName.toLowerCase().includes(aq) || a.description.toLowerCase().includes(aq))) return false;
+      return true;
+    }).map(a => {
+      const meta = anomalyStatusMeta[a.status] || anomalyStatusMeta.Pending;
+      return {
+        date: a.date, clientName: a.clientName, category: a.category, description: a.description, reporter: a.reporter,
+        statusLabel: meta.label,
+        statusStyle: `padding:4px 12px;border-radius:var(--radius-pill);font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid ${meta.color};background:${meta.color};color:#FBF5EC;white-space:nowrap;`,
+        onCycleStatus: () => this.cycleAnomalyStatus(a)
+      };
+    });
+
+    const anomalyStatusFilters = [{ key: '', label: '全部' }, { key: 'Pending', label: '待處理' }, { key: 'In Progress', label: '處理中' }, { key: 'Resolved', label: '已解決' }].map(f => {
+      const on = s.anomalyStatusFilter === f.key;
+      const color = f.key ? anomalyStatusMeta[f.key].color : 'var(--color-text-secondary)';
+      return { label: f.label, onClick: () => this.setState({ anomalyStatusFilter: f.key }), style: `padding:5px 12px;border-radius:var(--radius-pill);font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid ${color};background:${on ? color : 'transparent'};color:${on ? '#FBF5EC' : color};white-space:nowrap;` };
+    });
+
+    const handoverCards = s.handovers.map(h => {
+      const done = h.status === 'Completed';
+      return {
+        content: h.content,
+        targetDate: h.targetDate, createdBy: h.createdBy, assignedToLabel: h.assignedTo || '未指派',
+        done, checkColor: done ? 'var(--color-success)' : 'var(--color-border)', checkBg: done ? 'var(--color-success)' : 'transparent',
+        contentStyle: `font-size:14px;font-weight:600;color:${done ? 'var(--color-text-secondary)' : 'var(--color-text-primary)'};${done ? 'text-decoration:line-through;' : ''}`,
+        cardStyle: `display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:var(--radius-md);border:1px solid var(--color-border);background:${done ? 'var(--color-bg-surface-alt)' : 'var(--color-bg-surface)'};opacity:${done ? '.65' : '1'};box-shadow:var(--shadow-sm);transition:all var(--duration-fast) var(--ease-standard);`,
+        onToggle: () => this.toggleHandover(h)
+      };
+    });
+
+    return {
+      isDaily: s.page === 'daily',
+      isDashboard: s.page === 'dashboard',
+      isExcel: s.page === 'excel',
+      dailyTabClass: 'cs-tab' + (s.page === 'daily' ? ' cs-tab-active' : ''),
+      dashboardTabClass: 'cs-tab' + (s.page === 'dashboard' ? ' cs-tab-active' : ''),
+      excelTabClass: 'cs-tab' + (s.page === 'excel' ? ' cs-tab-active' : ''),
+      goDaily: () => this.setState({ page: 'daily' }),
+      goDashboard: () => this.setState({ page: 'dashboard' }),
+      goExcel: () => this.setState({ page: 'excel' }),
+      customerNameOptions: s.customers.map(c => c.name),
+      anomalyCategories: ['A 品質', 'B 送貨延遲(送錯貨)', 'C 銷貨單 手抄單錯誤', 'D 漏單', 'E 未依客戶需求供貨', 'F 銷貨單未送達(未簽名)', 'G 交接事項', 'H 收回退貨', 'I 出貨數量異常'],
+      anomalyForm: s.anomalyForm,
+      onAnomalyField_clientName: e => this.setAnomalyField('clientName', e.target.value),
+      onAnomalyField_date: e => this.setAnomalyField('date', e.target.value),
+      onAnomalyField_category: e => this.setAnomalyField('category', e.target.value),
+      onAnomalyField_reporter: e => this.setAnomalyField('reporter', e.target.value),
+      onAnomalyField_description: e => this.setAnomalyField('description', e.target.value),
+      onSubmitAnomaly: () => this.submitAnomaly(),
+      anomalySubmitting: s.anomalySubmitting,
+      anomalySubmitLabel: s.anomalySubmitting ? '新增中…' : '新增紀錄',
+      anomalySearch: s.anomalySearch,
+      onAnomalySearch: e => this.setState({ anomalySearch: e.target.value }),
+      anomalyStatusFilters, anomalyRows,
+      anomalyEmpty: anomalyRows.length === 0,
+      handoverForm: s.handoverForm,
+      onHandoverField_targetDate: e => this.setHandoverField('targetDate', e.target.value),
+      onHandoverField_createdBy: e => this.setHandoverField('createdBy', e.target.value),
+      onHandoverField_assignedTo: e => this.setHandoverField('assignedTo', e.target.value),
+      onHandoverField_content: e => this.setHandoverField('content', e.target.value),
+      onSubmitHandover: () => this.submitHandover(),
+      handoverSubmitting: s.handoverSubmitting,
+      handoverSubmitLabel: s.handoverSubmitting ? '新增中…' : '新增紀錄',
+      handoverCards,
+      handoverEmpty: handoverCards.length === 0,
+      fileInputRef: this.fileInputRef,
+      onPickFile: () => this.onPickFile(),
+      onDragOver: e => this.onDragOver(e),
+      onDragLeave: e => this.onDragLeave(e),
+      onDrop: e => this.onDrop(e),
+      onFileChange: e => this.onFileChange(e),
+      dropzoneStyle: `border:2px dashed ${s.excelDragOver ? 'var(--color-primary)' : 'var(--color-border)'};border-radius:var(--radius-lg);padding:36px 20px;text-align:center;cursor:pointer;background:${s.excelDragOver ? 'var(--color-bg-surface-alt)' : 'transparent'};transition:all var(--duration-fast) var(--ease-standard);`,
+      dropzoneLabel: s.excelFileName ? '已選擇：' + s.excelFileName + '（點擊更換檔案）' : '拖曳 Excel 檔案至此，或點擊選擇',
+      excelLibFailed: s.excelLibFailed,
+      hasExcelPreview: !!s.excelAOA,
+      excelFileName: s.excelFileName,
+      excelDateColCount: s.excelDateCols.length,
+      excelMatchedCount: s.excelMatchedCount,
+      excelRowCount: Math.max((s.excelAOA || []).length - 1, 0),
+      excelPreviewRows,
+      excelProcessing: s.excelProcessing,
+      onExport: () => this.exportExcel(),
+      exportLabel: s.excelProcessing ? '處理中…' : (s.excelExported ? '已下載，再次匯出' : '匯出處理結果並下載'),
+      exportIcon: s.excelProcessing ? '⟳' : '⬇',
+      exportIconStyle: s.excelProcessing ? 'display:inline-block;animation:cs-spin .7s linear infinite;' : 'display:inline-block;',
+      exportBtnStyle: `display:flex;align-items:center;gap:8px;padding:9px 20px;border-radius:var(--radius-pill);font-size:13px;font-weight:700;cursor:pointer;border:none;background:var(--color-primary);color:var(--color-text-inverse);box-shadow:var(--shadow-sm);`,
+      today: s.today,
+      pollSeconds: Number(this.props.pollSeconds ?? 15),
+      syncLabel: s.syncOk ? (s.usingDemo ? '展示資料' : '已同步') : '同步失敗',
+      syncColor: s.syncOk ? (s.usingDemo ? 'var(--clr-gold-500)' : 'var(--clr-olive-600)') : 'var(--clr-rust-600)',
+      showOverlay: s.loading,
+      overlayLabel: '同步中，請稍候…',
+      search: s.search,
+      onSearch: e => this.setState({ search: e.target.value }),
+      filterCoordinator: s.filterCoordinator,
+      onFilterCoordinator: e => this.setState({ filterCoordinator: e.target.value }),
+      targetDateValue: s.targetDateValue,
+      onTargetDateChange: e => this.setState({ targetDateValue: e.target.value }),
+      onUpdateTargetDate: () => this.onUpdateTargetDate(),
+      targetDateSubmitting: s.targetDateSubmitting,
+      updateTargetDateLabel: s.targetDateSubmitting ? '更新中…' : '更新日期',
+      onResetChecklist: () => this.onResetChecklist(),
+      resetSubmitting: s.resetSubmitting,
+      resetChecklistLabel: s.resetSubmitting ? '重置中…' : '重置打勾單',
+      showHistoryForm: s.showHistoryForm,
+      onToggleHistoryForm: () => this.setState({ showHistoryForm: !s.showHistoryForm }),
+      historyFormBg: s.showHistoryForm ? 'var(--color-primary)' : 'transparent',
+      historyFormColor: s.showHistoryForm ? '#FBF5EC' : 'var(--color-primary)',
+      historyForm: Object.assign({ date: s.historyForm.date || s.today }, s.historyForm),
+      onHistoryField_date: e => this.setHistoryField('date', e.target.value),
+      onHistoryField_ordered: e => this.setHistoryField('ordered', e.target.value),
+      onHistoryField_unordered: e => this.setHistoryField('unordered', e.target.value),
+      onHistoryField_skipped: e => this.setHistoryField('skipped', e.target.value),
+      onSubmitHistory: () => this.submitHistoryEntry(),
+      historySubmitting: s.historySubmitting,
+      historySubmitLabel: s.historySubmitting ? '儲存中…' : '儲存紀錄',
+      filterChain: s.filterChain,
+      onFilterChain: e => this.setState({ filterChain: e.target.value }),
+      statusFilters: [
+        { key: '', label: '全部', color: 'var(--color-text-secondary)' },
+        { key: '已叫貨', label: '已叫貨', color: '#6F7040' },
+        { key: '未叫貨', label: '未叫貨', color: '#B3492E' },
+        { key: '今日不叫貨', label: '今日不叫貨', color: '#D4A24C' }
+      ].map(f => {
+        const on = s.filterStatus === f.key;
+        return {
+          label: f.label,
+          onClick: () => this.setState({ filterStatus: f.key }),
+          style: `padding:5px 12px;border-radius:var(--radius-pill);font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid ${f.color};background:${on ? f.color : 'transparent'};color:${on ? '#FBF5EC' : f.color};white-space:nowrap;`
+        };
+      }),
+      coordinators, chains,
+      customers: s.customers,
+      filteredCount: filteredCustomers.length,
+      totalCount: s.customers.length,
+      hasCustomers: filteredCustomers.length > 0,
+      hasNoCustomers: filteredCustomers.length === 0 && !s.loading,
+      filteredCustomers,
+      gridRef: this.gridRef,
+      canDrag: this.canDragNow(),
+      dragDisabledHint: !this.canDragNow(),
+      savingLayout: s.savingLayout,
+      stats: { total: s.customers.length, ordered, unordered, skipped },
+      chartRef: this.chartRef,
+      chartSkeleton: s.refreshing,
+      chartVisible: !s.refreshing,
+      chartLibFailed: s.chartLibFailed,
+      trendTitle: this.rangeLabel() + '叫貨趨勢',
+      selectedMonth: s.selectedMonth,
+      onMonthChange: e => this.onMonthChange(e),
+      customStart: s.customStart,
+      customEnd: s.customEnd,
+      onCustomStart: e => this.onCustomStart(e),
+      onCustomEnd: e => this.onCustomEnd(e),
+      onResetRange: () => this.onResetRange(),
+      trendToggles,
+      onRefresh: () => this.refreshDashboard(),
+      refreshLabel: s.refreshing ? '更新中…' : '重新整理',
+      refreshBtnStyle: `display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:var(--radius-pill);font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--color-primary);background:var(--color-bg-surface);color:var(--color-primary);transition:all var(--duration-fast) var(--ease-standard);white-space:nowrap;flex-shrink:0;`,
+      refreshIconStyle: `display:inline-block;font-size:13px;${s.refreshing ? 'animation:cs-spin .7s linear infinite;' : ''}`,
+      chainStats, coordinatorStats, historyRows,
+      refreshing: s.refreshing,
+      hasToast: !!s.toast,
+      toastMsg: s.toast ? s.toast.msg : '',
+      toastClass: 'cs-toast' + (s.toast ? ' cs-toast-' + s.toast.tone : ''),
+      toastIsSuccess: !!s.toast && s.toast.tone === 'success',
+      toastIsDanger: !!s.toast && s.toast.tone !== 'success',
+      toastAnim: s.toastLeaving ? 'cs-toast-out' : 'cs-toast-in'
+    };
+  }
+}
+</script>
+</body>
+</html>
